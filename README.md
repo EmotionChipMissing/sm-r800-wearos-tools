@@ -11,4 +11,4 @@ Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watc
 
 Use JDK 17, Python 3.11 or newer, and Android SDK Platform 30 and Build Tools 35.0.0 for the Windows APK builds. Set `ANDROID_SDK_ROOT` to the SDK directory and `JAVA_HOME` to your JDK directory. Each build generates a local signing key under its ignored `build` directory. The published APK package names use the `io.github.emotionchipmissing.r800` namespace.
 
-The Bluetooth controller failure remains open. The [radio notes](docs/radio-findings.md) describe how to tell it apart from normal Wi-Fi behavior and what evidence to collect.
+The Bluetooth controller failure is tracked in [Depth118’s issue #12](https://github.com/Depth118/galaxy-watch-wearos/issues/12). The [radio notes](docs/radio-findings.md) describe the observed failures, normal Wi-Fi behavior, and what evidence to collect.

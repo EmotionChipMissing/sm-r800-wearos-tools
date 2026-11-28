@@ -1,5 +1,7 @@
 # Bluetooth and Wi-Fi field notes
 
+The public discussion and additional reproductions belong in [Depth118’s SM-R800 Bluetooth issue #12](https://github.com/Depth118/galaxy-watch-wearos/issues/12).
+
 ## Reproduction
 
 - Watch tested was the Bluetooth-only Samsung Galaxy Watch SM-R800, Wear OS 3.5 v1.0, kernel `#102`, donor build `RWDC.230905.003`.
