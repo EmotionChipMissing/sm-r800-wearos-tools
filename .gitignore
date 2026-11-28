@@ -1,0 +1,8 @@
+**/build/
+**/__pycache__/
+/.deps/
+*.apk
+*.idsig
+*.keystore
+*.jks
+*.r800catalog

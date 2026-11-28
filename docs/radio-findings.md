@@ -1,0 +1,42 @@
+# Bluetooth and Wi-Fi field notes
+
+## Reproduction
+
+- Watch tested was the Bluetooth-only Samsung Galaxy Watch SM-R800, Wear OS 3.5 v1.0, kernel `#102`, donor build `RWDC.230905.003`.
+- Phone was a Poco X3 Pro on MIUI 14.0.3. The watch was paired normally.
+- With Bluetooth enabled, sometimes after several minutes of unplugged use with the screen off, the watch disconnected from the phone. The watch’s Bluetooth service then restarted repeatedly and sometimes the adapter stayed off.
+- Turning Bluetooth off and back on restored the connection temporarily. An isolated restart of `vendor.bluetooth-1-0` also let Bluetooth start, followed by a controller error about 25 seconds later and repeated startup timeouts. Wi-Fi stayed associated during that restart test.
+
+Selected lines from authenticated ADB diagnostics on November 29, 2026 are below. The crash total is cumulative for the boot. These messages show the order of failures. The exact cause of the controller error remains unconfirmed.
+
+```text
+00:06:16.166 I bt_hci: event_finish_startup
+00:06:38.909 E bt_hci: Ctlr H/w error event - code:0x0
+00:06:47.862 E bt_hci: startup_timer_expired
+00:06:47.862 I bt_hci_timeout: 15658734
+               ... repeated startup timeouts ...
+Bluetooth crashed 17 times
+```
+
+## Tests and limits
+
+Disabling the Bluetooth call profile and an earlier trial of a lower Bluetooth UART baud rate failed to prevent the crashes. The original vendor library was restored. A short observation with SICD disabled had no Bluetooth crash. The same boot also stayed stable for a time after SICD was re-enabled. The later controlled comparison was aborted before SICD changed because the temporary developer boot interrupted normal Wi-Fi connectivity. A causal link to deep idle remains unverified.
+
+Upstream PR #10 addresses a UART interrupt storm on resume from system suspend. Its author reported overnight battery gains on one watch and separately observed Bluetooth process restarts. The controller error above still needs a targeted fix. [Upstream UART pull request](https://github.com/Depth118/galaxy-watch-wearos/pull/10)
+
+## Wi-Fi and maintenance mode
+
+In normal mode, Wear OS may turn Wi-Fi off after a paired phone’s Bluetooth internet link becomes available. `dumpsys WearConnectivityService` reported `OFF_NO_REQUESTS` when that happened. For a direct Wi-Fi troubleshooting session, turn Bluetooth off temporarily and connect to your Wi-Fi network from the watch.
+
+The port’s separate maintenance flag at `/oem/r800dev/android/DEV` changes how Wi-Fi is managed and starts a root shell. In the recovery recorded here, Bluetooth ADB reached the watch while Wi-Fi was unavailable. Removing the temporary flag and restarting restored normal Wi-Fi policy. The watch then joined the hotspot and received a DHCP address. A prior experimental kernel build caused a separate Wi-Fi failure and was rolled back to the original `#102` boot image using wired Download Mode. [Upstream developer mode](https://github.com/Depth118/galaxy-watch-wearos#developer-mode)
+
+## Collecting a crash report
+
+Run these from an already authorized ADB connection to your own watch. Save the output soon after a dropout. Review it for names, addresses, network identifiers, or account information before posting it publicly.
+
+```sh
+adb -s WATCH_SERIAL shell uname -v
+adb -s WATCH_SERIAL shell dumpsys bluetooth_manager
+adb -s WATCH_SERIAL shell logcat -b events -d -s bt_hci_timeout
+adb -s WATCH_SERIAL shell logcat -b crash -d
+```
