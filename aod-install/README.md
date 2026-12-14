@@ -4,7 +4,21 @@ This kit applies the tested clock and low-power brightness fixes to the **2018 S
 
 The combined boot image uses the tested AOD panel changes and the port’s DECON and UART fixes. The checked stock framework and startup script are required to enable the clock change. This kit is specific to the SM-R800 v1.0 donor image `RWDC.230905.003`.
 
-## Prepare the boot files
+## Download a ready-to-flash boot file
+
+The [v0.2.0 release](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0) has the tested boot-only archives under **Assets**. Each archive contains one `dzImage` and targets only the Bluetooth SM-R800 on the v1.0 port.
+
+| Archive | Use |
+| --- | --- |
+| [AOD Brightness](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/download/v0.2.0/SM-R800-v1.0-AOD-Brightness.tar.md5) | Installs the panel brightness fix. The prebuilt sampler starts adaptive changes on demand. |
+| [AOD Combined](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/download/v0.2.0/SM-R800-v1.0-AOD-Combined.tar.md5) | Adds the boot hook for the clock fix. Stage the matching framework from your watch before flashing if you want to enable the clock change. |
+| [Stock boot rollback](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/download/v0.2.0/SM-R800-v1.0-BOOT-Rollback.tar.md5) | Restores the boot image from the original v1.0 release. |
+
+Use the **AP** slot in your NetOdin setup. Keep the other slots empty and leave repartitioning off. You can also use the verified flash guard in this kit. With a downloaded combined archive, start at the staging step below and give it the path to your downloaded file.
+
+For the brightness-only archive, use the [prebuilt sampler ZIP](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/download/v0.2.0/SM-R800-Adaptive-AOD-Sampler.zip) if you want to start a trial directly with ADB. The ZIP includes the commands to run it.
+
+## Reconstruct the boot files locally
 
 Extract the kit on your computer, open a terminal in its directory, and run:
 

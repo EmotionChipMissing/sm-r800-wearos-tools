@@ -2,7 +2,7 @@
 
 Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watch 46 mm Bluetooth, SM-R800**, running Depth118’s Wear OS 3.5 v1.0 port. The tests documented here used the `#102` kernel and the Android 11 donor build `RWDC.230905.003`. [Upstream release](https://github.com/Depth118/galaxy-watch-wearos/releases/tag/v1.0)
 
-The [v0.2.0 release downloads](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0) include a build-free [AOD installation kit](aod-install/README.md), a signed Controls APK, a vibration overlay package, and the prebuilt button helper.
+The [v0.2.0 release downloads](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0) include ready-to-flash AOD boot archives and a stock boot rollback, a build-free [AOD installation kit](aod-install/README.md), a signed Controls APK, a vibration overlay package, and the prebuilt button helper.
 
 | Project | What it does | Verification |
 | --- | --- | --- |

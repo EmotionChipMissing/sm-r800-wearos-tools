@@ -22,9 +22,20 @@ Bluetooth crashed 17 times
 
 ## Tests and limits
 
-Disabling the Bluetooth call profile and an earlier trial of a lower Bluetooth UART baud rate failed to prevent the crashes. The original vendor library was restored. A short observation with SICD disabled had no Bluetooth crash. The same boot also stayed stable for a time after SICD was re-enabled. The later controlled comparison was aborted before SICD changed because the temporary developer boot interrupted normal Wi-Fi connectivity. A causal link to deep idle remains unverified.
+The later controlled SICD comparison was aborted before SICD changed because the temporary developer boot interrupted normal Wi-Fi connectivity.
 
-Upstream PR #10 addresses a UART interrupt storm on resume from system suspend. Its author reported overnight battery gains on one watch and separately observed Bluetooth process restarts. The controller error above still needs a targeted fix. [Upstream UART pull request](https://github.com/Depth118/galaxy-watch-wearos/pull/10)
+### What the controller logs identify
+
+- On the original 3 Mbps vendor library, Android repeatedly timed out waiting for `0x0803` (`HCI_SNIFF_MODE`). One wait lasted 4,003 ms. The host then aborted its Bluetooth process, and some recovery attempts timed out during startup. The opcode identifies the command that went unanswered. The logs leave open why the controller or its transport stopped responding. [AOSP HCI opcode table](https://chromium.googlesource.com/aosp/platform/packages/modules/Bluetooth/+/53abb4cb4d510de9702d895e76d77e81899fbae5/floss/hcidoc/packets/hci_packets.pdl)
+- Two failures recurred with both Android device-idle modes disabled. One occurred with Wi-Fi off, and another occurred after Wi-Fi was reconnected. The full-board `SLEEP` flag was absent during this run. Android Doze and kernel suspend are separate mechanisms.
+- The 1 Mbps trial recorded eight Bluetooth crashes in about 44 minutes. The adapter ended off after failed retries. The original 3 Mbps library was restored. Disabling the call profile also failed to prevent a controller error.
+- One controlled SICD observation produced no crashes while SICD was disabled. The same boot remained stable for a time after SICD was restored. Most of the observation was on the charging dock, so it does not establish a SICD cause or a battery improvement.
+
+### What is included in the AOD boot files
+
+Merged upstream PR #10 clears latched UART interrupt status and addresses a system-resume hang with Bluetooth on. Both AOD boot files include that kernel change. The author reported 10 trial cycles without a system hang using the final patch. One suspend attempt aborted for a due alarm. A separate overnight run with an earlier revision had no system hang or reboot and recorded three Bluetooth process restarts. [Upstream UART pull request](https://github.com/Depth118/galaxy-watch-wearos/pull/10)
+
+The AOD tests verified that the original Bluetooth vendor library was still loaded and Wi-Fi rejoined after boot. They did not establish that the recurring Bluetooth controller dropouts are resolved. Report new reproductions and filtered logs in [upstream issue #12](https://github.com/Depth118/galaxy-watch-wearos/issues/12).
 
 ## Wi-Fi and maintenance mode
 
