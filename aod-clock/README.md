@@ -15,6 +15,8 @@ The Wear OS ambient wakeup and Android’s non-wakeup `TIME_TICK` use the same m
 
 ## Build from your own framework
 
+For a build-free install on the matched v1.0 build, use the [release installation kit](../aod-install/README.md).
+
 Use Python, Git, Java, and the `jadx-1.5.7-all.jar` file from the [jadx 1.5.7 release](https://github.com/skylot/jadx/releases/tag/v1.5.7). The builder accepts the exact unmodified `services.jar` checked on the test watch. A framework with a different hash needs its own review. The builder checks the patched DEX against the tested build before creating a local JAR.
 
 ```powershell

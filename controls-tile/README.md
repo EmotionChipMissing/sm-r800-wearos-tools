@@ -1,5 +1,7 @@
 # Controls Tile
 
+Download the signed APK from the [release downloads](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0). The APK includes AndroidX Wear Tiles and AndroidX Annotation from the AndroidX project, and ListenableFuture from the Guava project. These dependencies use the [Apache License 2.0](../licenses/Apache-2.0.txt).
+
 The launcher app and Wear OS Tile share seven controls.
 
 - **AOD** toggles the native always-on display setting.

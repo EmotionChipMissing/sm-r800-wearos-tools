@@ -8,6 +8,8 @@ On the charger, a light measurement rose from 8 to 2,311 lux. The sample finishe
 
 ## Integrate the panel change
 
+The [release installation kit](../aod-install/README.md) includes the tested boot patch and a prebuilt light-sensor helper.
+
 Apply [the kernel patch](defer-hlpm-brightness.patch) to the SM-R800 port kernel source containing the `s6e36w3x01` low-power panel support. Use `git apply --check` before applying it. The verified image used the same radio driver objects, device tree and kernel configuration as the local baseline. The patch can need rebasing on other revisions. Keep the working boot image available before using a locally built one.
 
 ## Run a short light-sensor trial

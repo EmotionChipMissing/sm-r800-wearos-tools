@@ -1,5 +1,7 @@
 # Vibration settings overlay
 
+The [release downloads](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0) include the prebuilt product overlay and placement instructions.
+
 On the tested v1.0 donor build, the Vibration page crashes because `VibrationSettingsFragment` initializes `pref_silenceWhenNotWorn` while the legacy resource omits the switch. The overlay builder adds that switch to `xml/prefs_vibration_legacy` using the settings package’s existing labels.
 
 Use the SDK and JDK listed in the [main README](../README.md). Supply the Settings and framework resource APKs extracted from your own watch, and decode the Settings APK to obtain its `res/xml/prefs_vibration_legacy.xml`. The builder checks the Settings APK hash against the tested donor image.
