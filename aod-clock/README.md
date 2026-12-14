@@ -2,6 +2,8 @@
 
 On the 2018 Galaxy Watch 46 mm running Depth118’s Wear OS 3.5 port, the dim watch face could hold a minute and then advance by two. This was reproduced on the stock Big Time face. Android still knew the correct time while the face displayed the previous minute.
 
+The upstream report tracks reproductions and integration discussion. [Depth118’s AOD clock issue #27](https://github.com/Depth118/galaxy-watch-wearos/issues/27)
+
 The Wear OS ambient wakeup and Android’s non-wakeup `TIME_TICK` use the same minute boundary. On the watch, the wakeup sometimes landed one millisecond before the clock tick. Android put that clock tick into its screen-off alarm queue and delivered it at a later wakeup. This patch delays the existing exact, one-shot `ambient` wakeup by 200 ms. It matches the Wear OS ambient package, listener tag, system UID and alarm type. It keeps one ambient wakeup per minute and leaves unrelated alarm scheduling alone. [Android 11 alarm scheduling source](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/services/core/java/com/android/server/AlarmManagerService.java)
 
 ## What was verified
