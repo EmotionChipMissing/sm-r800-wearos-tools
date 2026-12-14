@@ -1,0 +1,16 @@
+--- a/payload/start.sh
++++ b/payload/start.sh
+@@ -138,6 +138,13 @@
+ 			mount --bind $VP /newroot/vendor/build.prop && log "android: boot animation on, GL preload on"
+ 	fi
+ 	mount --bind /data /newroot/oem; log "android: p17 bind -> /oem rc=$?"
++
++    # R800 AOD clock: make the stock framework available on the following boot.
++    CLOCK_JAR=/data/r800dev/.aod-clock-runtime/services.jar
++    SYSTEM_JAR=/newroot/system/framework/services.jar
++    if [ "$($B sha256sum "$SYSTEM_JAR" | $B cut -d ' ' -f1)" = 2a9aae9ff9c6d42e0e6cd90830192335c0880470767f31886781f16d7c0abf50 ]; then
++        mount --bind "$CLOCK_JAR" "$SYSTEM_JAR" && log "android: AOD clock framework trial mounted"
++    fi
+ 	# Our composer (zero-copy DECON present), kept on p17 so it can change without
+ 	# rebuilding vendor.img.
+ 	HW=/data/r800dev/hwc/hwcomposer.r800.so

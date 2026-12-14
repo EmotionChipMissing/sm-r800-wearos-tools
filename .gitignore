@@ -6,3 +6,7 @@
 *.keystore
 *.jks
 *.r800catalog
+*.dex
+*.jar
+*.img
+*.tar.md5

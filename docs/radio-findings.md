@@ -30,6 +30,10 @@ Upstream PR #10 addresses a UART interrupt storm on resume from system suspend. 
 
 In normal mode, Wear OS may turn Wi-Fi off after a paired phone’s Bluetooth internet link becomes available. `dumpsys WearConnectivityService` reported `OFF_NO_REQUESTS` when that happened. For a direct Wi-Fi troubleshooting session, turn Bluetooth off temporarily and connect to your Wi-Fi network from the watch.
 
+On the test watch, protected networks could accept the entered password and then sit at **Saved**. Logs from the failing router showed WPA3. The same watch joined a WPA2 network and later rejoined it after reboots. This points to testing a separate 2.4 GHz WPA2-Personal (AES) network when a WPA3 network stays at **Saved**.
+
+In a separate test, the watch’s Play Store showed a connection error until a stale HTTP proxy setting was cleared. A fresh Play Store search then worked over the paired phone with the watch’s Wi-Fi off. Inspect any configured watch proxy before changing it, especially on a managed network.
+
 The port’s separate maintenance flag at `/oem/r800dev/android/DEV` changes how Wi-Fi is managed and starts a root shell. In the recovery recorded here, Bluetooth ADB reached the watch while Wi-Fi was unavailable. Removing the temporary flag and restarting restored normal Wi-Fi policy. The watch then joined the hotspot and received a DHCP address. A prior experimental kernel build caused a separate Wi-Fi failure and was rolled back to the original `#102` boot image using wired Download Mode. [Upstream developer mode](https://github.com/Depth118/galaxy-watch-wearos#developer-mode)
 
 ## Collecting a crash report
