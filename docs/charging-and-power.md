@@ -48,7 +48,18 @@ adb -s WATCH_SERIAL shell dumpsys deviceidle
 
 In the first output, find **Samsung Wear On/Off** and compare the latest event's timestamp and value. In the second, compare `QuickDozeBlocked`, `QuickDozeActivated`, `mDeepEnabled` and `mLightEnabled`. Enabling an idle mode only makes the watch eligible to enter it. Check `mState` for the actual state. The display's dim mode and the kernel suspend counter are separate measurements.
 
-On December 15 the sensor history contained an off-body event followed by a worn event. During a later check on a dark desk mat, the latest event still read worn and was over four hours old. Light idle was enabled and deep idle was disabled in both the wrist and desk snapshots. The owner also saw AOD stay lit off the wrist. The observations leave open whether the surface affected detection or a fresh off-body event would have changed AOD. Forcing deep idle while worn could affect notifications and phone connectivity.
+**The watch can stay in AOD after it detects removal.** During a December 15 check on a dark desk mat, the last Samsung Wear On/Off event still read 1.0 and was over four hours old. A new 0.0 event appeared later, before a separate test with the watch on its side and the rear sensor clear. The face stayed lit during that two-minute test. The timing leaves the effect of the surface unresolved.
+
+We then let the display time out again on battery with the watch off the wrist. We turned Bluetooth off manually to keep wireless ADB available and recorded the following readings 67 seconds after timeout.
+
+| Check | Result |
+| --- | --- |
+| Samsung Wear On/Off | 0.0, off wrist |
+| Android idle controller | Light and deep idle enabled, `QuickDozeActivated=true`, `mState=QUICK_DOZE_DELAY` |
+| Display and power | `mScreenOn=false`, `mWakefulness=Dozing`, panel state `DOZE` |
+| Wear display settings | Ambient and display doze enabled, charger disconnected |
+
+For this symptom, check `adb -s WATCH_SERIAL shell dumpsys power` for **Display Power** after timeout. A dim face can still be visible with `mScreenOn=false`. Forcing Android deep idle while worn could affect notifications and phone connectivity.
 
 ### Battery reading during the Bluetooth test
 
