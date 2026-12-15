@@ -2,7 +2,65 @@
 
 The public discussion and additional reproductions belong in [Depth118’s SM-R800 Bluetooth issue #12](https://github.com/Depth118/galaxy-watch-wearos/issues/12).
 
-## Reproduction
+## SICD trials on 15 December 2026
+
+**The Bluetooth service stayed up for 5 h 20 min with SICD disabled.** The adapter remained on and the phone reconnected after each interruption. The watch still experienced link loss. This is a promising lead for the repeated service crashes on one SM-R800. A second watch and a matched control run would help test it.
+
+The test watch ran Depth118 v1.0 with the AOD clock changes, the original 3 Mbps Bluetooth vendor library and the original Android Bluetooth library. Sniff mode was available. A local boot helper applied the SICD setting after Android finished starting. The v0.2.0 AOD downloads do not include this helper. SICD is an Exynos idle state. Android Doze and full system suspend have separate controls.
+
+### Three tests on the same watch
+
+| Test | Observation |
+| --- | --- |
+| Unplugged, SICD off for 15 min 12 s, then restored on the same boot | No crashes in the first phase. About 30 s after restoring SICD, the controller failed to answer `0x0803` (Sniff Mode). Android counted the first crash within 52 s and nine by 9 min 18 s, including failed restarts. |
+| Unplugged, SICD off for 56 min 29 s, AOD off | Zero crashes. On entering Android idle, Wear OS logged `OFF_USER_ABSENT` and shut Bluetooth down. The test stopped and restored SICD. |
+| SICD disabled after normal startup, idle radio override applied | The adapter stayed on for 5 h 20 min with zero service crashes. The watch started on the dock and later ran on battery. The phone and Wear OS proxy were connected at the final check. |
+
+The first trial always ran the disabled phase first. The longer run also changed the idle radio policy, and time on the charger differed. The tests cannot isolate SICD as the cause. See the [power observations](charging-and-power.md#wrist-detection-and-android-doze) for the battery readings and wrist sensor behavior.
+
+### What actually disconnected
+
+The Bluetooth controller history covered the last 4 h 42 min of the long run. It contained four disconnections, four successful Classic reconnects and zero controller hardware error events. The Wear OS companion proxy, which provides the watch's network connection through the phone, reported five gaps in that window.
+
+| Controller record | Radio link gap | Companion proxy gap |
+| --- | ---: | ---: |
+| Remote power off (`0x15`) | 18 min 43 s | 18 min 47 s |
+| Remote power off (`0x15`) | 4 min 23 s | 4 min 27 s |
+| Remote power off (`0x15`) | 7 min 37 s | 7 min 41 s |
+| Connection timeout (`0x08`) | 1.84 s | 2.75 s |
+| No further radio disconnect | None recorded | 3.41 s |
+
+The first three events are consistent with Bluetooth being switched off on the phone during testing. The cause of the brief timeout is unknown. A proxy entry of `CONNECTED [NO INTERNET]` still indicates a connected proxy. [Bluetooth SIG controller error codes](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-61/out/en/architecture%2C-change-history%2C-and-conventions/controller-error-codes.html)
+
+### Checking a dropout on another SM-R800
+
+Use the watch's authorized ADB connection. Record a baseline and repeat these read-only checks immediately after a dropout, before restarting or toggling Bluetooth.
+
+```sh
+adb -s WATCH_SERIAL shell cat /sys/power/cpupm/sicd
+adb -s WATCH_SERIAL shell dumpsys bluetooth_manager
+adb -s WATCH_SERIAL shell dumpsys WearConnectivityService
+adb -s WATCH_SERIAL shell dumpsys deviceidle
+adb -s WATCH_SERIAL shell settings get global user_absent_radios_off_for_small_battery_enabled
+```
+
+Compare the Bluetooth crash counter on the same boot, the time since enable, **Bluetooth Radio Power History** and **Proxy Connection History**. A rising crash count and startup timeouts indicate a different failure from a radio policy shutdown. For the latter, check the following.
+
+- **`OFF_USER_ABSENT`**. On this build, setting `user_absent_radios_off_for_small_battery_enabled` to `0` changed the observed idle decision to `ON_AUTO`. The connected phone stayed linked during a repeat transition to idle. The flag affects both Bluetooth and Wi-Fi, so it can increase power use. Controller crashes still recurred with this override alone.
+- **`OFF_SETTINGS_PREFERENCE`**. Check Bluetooth in Wear OS Settings. In our tests a tile could turn the adapter on while the saved preference stayed off.
+- **`OFF_NO_REQUESTS` under Wi-Fi**. Wi-Fi can shut down when the Wi-Fi page sleeps and the phone proxy is available. Losing wireless ADB alone does not establish a Bluetooth failure.
+
+To repeat the **idle radio** test on this build, first save the value returned by the last command above. Only try the following override if the radio history shows `OFF_USER_ABSENT`.
+
+```sh
+adb -s WATCH_SERIAL shell settings put global user_absent_radios_off_for_small_battery_enabled 0
+```
+
+Allow the watch to idle normally and check the next radio decision. To undo the test, if the original result was `null`, run `adb -s WATCH_SERIAL shell settings delete global user_absent_radios_off_for_small_battery_enabled`. Otherwise use the same `settings put` command with the original value. This setting leaves SICD unchanged.
+
+Share only the relevant counts, reasons and durations. Note whether the watch was worn, charging or away from its phone, and whether someone toggled Bluetooth. Keep full dumps and controller captures private.
+
+## Earlier reproduction
 
 - Watch tested was the Bluetooth-only Samsung Galaxy Watch SM-R800, Wear OS 3.5 v1.0, kernel `#102`, donor build `RWDC.230905.003`.
 - Phone was a Poco X3 Pro on MIUI 14.0.3. The watch was paired normally.
@@ -22,7 +80,7 @@ Bluetooth crashed 17 times
 
 ## Tests and limits
 
-The later controlled SICD comparison was aborted before SICD changed because the temporary developer boot interrupted normal Wi-Fi connectivity.
+An earlier comparison ended before SICD changed because the temporary developer boot interrupted normal Wi-Fi connectivity. The December 15 tests used a separate normal-boot helper.
 
 ### What the controller logs identify
 

@@ -35,6 +35,25 @@ adb -s WATCH_SERIAL shell cat /sys/power/suspend_stats/success
 
 The bracketed mode is the selected suspend mode. The successful suspend counter reports completed suspends and is more useful for checking whether the device actually reached suspend. AOD refreshes and other background work can run while the user never touches the screen.
 
+## Wrist detection and Android Doze
+
+The SM-R800 can show `mLightEnabled=true` and `mDeepEnabled=false` while worn. We inspected the `DeviceIdleController.LowLatencyOffBodyListener` in the tested Wear OS 3.5 framework. When `QuickDozeBlocked=false`, an off-body event enables Android deep idle. An on-body event disables it and returns the idle controller to active. This explains how the deep setting can change on the same boot after both idle modes were enabled. The [port's startup helper](https://github.com/Depth118/galaxy-watch-wearos/blob/0f865fa6adf01f85d8a5d18ccb8748441c0bb317/payload/android-helper.sh#L493-L497) also disables both idle modes during boot.
+
+The watch's [sensor implementation](https://github.com/Depth118/galaxy-watch-wearos/blob/0f865fa6adf01f85d8a5d18ccb8748441c0bb317/src/hal/sensors_r800.c#L817-L825) translates Samsung wear events to Android sensor type 34. Android defines [1.0 as worn and 0.0 as off body](https://developer.android.com/reference/android/hardware/SensorEvent#values). To check an individual watch, compare these read-only snapshots while wearing it and after removing it. Leave it off the charger with the rear sensor clear of the surface.
+
+```sh
+adb -s WATCH_SERIAL shell dumpsys sensorservice
+adb -s WATCH_SERIAL shell dumpsys deviceidle
+```
+
+In the first output, find **Samsung Wear On/Off** and compare the latest event's timestamp and value. In the second, compare `QuickDozeBlocked`, `QuickDozeActivated`, `mDeepEnabled` and `mLightEnabled`. Enabling an idle mode only makes the watch eligible to enter it. Check `mState` for the actual state. The display's dim mode and the kernel suspend counter are separate measurements.
+
+On December 15 the sensor history contained an off-body event followed by a worn event. During a later check on a dark desk mat, the latest event still read worn and was over four hours old. Light idle was enabled and deep idle was disabled in both the wrist and desk snapshots. The owner also saw AOD stay lit off the wrist. The observations leave open whether the surface affected detection or a fresh off-body event would have changed AOD. Forcing deep idle while worn could affect notifications and phone connectivity.
+
+### Battery reading during the Bluetooth test
+
+The unplugged watch went from 99% to 66% over about 4 h 25 min, roughly **7.5 percentage points per hour**. AOD was on for about four hours. Notifications and vibrations occurred, and the watch experienced the [phone link interruptions recorded in the SICD trial](radio-findings.md#what-actually-disconnected). There was no matched run with SICD enabled. This observation gives no separate estimate for the power cost of SICD, the display or the radios.
+
 ## Short Wi-Fi current comparison
 
 The watch was unplugged, Bluetooth was off, the dim face was visible, and experimental deep sleep was off. The two conditions were recorded on a single boot for five minutes each. Samples from the first 15 seconds of each condition and samples outside the intended Wi-Fi state were discarded.
