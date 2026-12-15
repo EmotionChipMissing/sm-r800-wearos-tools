@@ -2,10 +2,13 @@
 
 Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watch 46 mm Bluetooth, SM-R800**, running Depth118’s Wear OS 3.5 v1.0 port. The tests documented here used the `#102` kernel and the Android 11 donor build `RWDC.230905.003`. [Upstream release](https://github.com/Depth118/galaxy-watch-wearos/releases/tag/v1.0)
 
+**Bluetooth crashes or adapter stuck off?** The [v0.3.0 experimental SICD Control kit](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.3.0) includes a reversible switch, the Combined AOD changes and two boot rollback options. Read the [installation and recovery guide](sicd-control/README.md) first. Use the complete ZIP. The APK and boot archive depend on files staged from your watch.
+
 The [v0.2.0 release downloads](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0) include ready-to-flash AOD boot archives and a stock boot rollback, a build-free [AOD installation kit](aod-install/README.md), a signed Controls APK, a vibration overlay package, and the prebuilt button helper.
 
 | Project | What it does | Verification |
 | --- | --- | --- |
+| [SICD Control](sicd-control/README.md) | Lets you disable one Exynos idle state after startup to test a Bluetooth crash workaround | Local prototype on one watch, public build tested offline |
 | [Controls Tile](controls-tile/README.md) | Quick access to always-on display, Bluetooth, location, Wi-Fi settings, sound, and debugging | Original utility used on the watch |
 | [Vibration settings overlay](vibration-overlay/README.md) | Adds the missing preference that makes the legacy Vibration page crash | Original overlay confirmed on the watch |
 | [Button mapping](button-mapping/README.md) | Maps the upper button to Recents and the lower button to Home and Power | Original helper tested on the watch |
@@ -18,4 +21,4 @@ Start with [Depth118’s installation instructions](https://github.com/Depth118/
 
 Use JDK 17, Python 3.11 or newer, and Android SDK Platform 30 and Build Tools 35.0.0 for the Windows APK builds. Set `ANDROID_SDK_ROOT` to the SDK directory and `JAVA_HOME` to your JDK directory. The APK builds use a local signing key in the ignored `build` directory and the `io.github.emotionchipmissing.r800` package namespace.
 
-**Bluetooth update, 15 December 2026.** One SM-R800 ran for 5 h 20 min with SICD disabled and zero Bluetooth service crashes. The phone link dropped four times and recovered each time during the recorded interval. The [SICD test results](docs/radio-findings.md#sicd-trials-on-15-december-2026) distinguish controller failures, phone disconnects and Wear OS radio policy. The workaround remains experimental. The v0.2.0 AOD downloads leave SICD at its default. Please share comparable results in [Depth118’s issue #12](https://github.com/Depth118/galaxy-watch-wearos/issues/12).
+**Bluetooth update, 15 December 2026.** One watch recorded zero Bluetooth service crashes across two adapter-on intervals of 5 h 47 min and 9 h 38 min on the same boot. SICD was disabled and a separate idle radio override was active. Phone link interruptions still occurred. The [test results](docs/radio-findings.md#sicd-trials-on-15-december-2026) distinguish service crashes, phone disconnects and Wear OS radio policy. The v0.2.0 AOD downloads leave SICD at its default. Please share comparable results in [Depth118’s issue #12](https://github.com/Depth118/galaxy-watch-wearos/issues/12).

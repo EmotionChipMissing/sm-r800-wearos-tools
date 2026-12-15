@@ -4,7 +4,9 @@ The public discussion and additional reproductions belong in [Depth118’s SM-R8
 
 ## SICD trials on 15 December 2026
 
-**The Bluetooth service stayed up for 5 h 20 min with SICD disabled.** The adapter remained on and the phone reconnected after each interruption. The watch still experienced link loss. This is a promising lead for the repeated service crashes on one SM-R800. A second watch and a matched control run would help test it.
+**Zero Bluetooth service crashes across two adapter-on intervals of 5 h 47 min and 9 h 38 min on one boot.** The watch still experienced phone link interruptions. A second watch and a matched control run would help test the result.
+
+[Get the experimental SICD Control kit](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.3.0) and read the [installation and rollback guide](../sicd-control/README.md). The public build uses a different app identifier and matching startup hashes. The local prototype ran on the watch. The public package passed offline checks. The kit leaves the separate idle radio override to the user.
 
 The test watch ran Depth118 v1.0 with the AOD clock changes, the original 3 Mbps Bluetooth vendor library and the original Android Bluetooth library. Sniff mode was available. A local boot helper applied the SICD setting after Android finished starting. The v0.2.0 AOD downloads do not include this helper. SICD is an Exynos idle state. Android Doze and full system suspend have separate controls.
 
@@ -14,13 +16,13 @@ The test watch ran Depth118 v1.0 with the AOD clock changes, the original 3 Mbps
 | --- | --- |
 | Unplugged, SICD off for 15 min 12 s, then restored on the same boot | No crashes in the first phase. About 30 s after restoring SICD, the controller failed to answer `0x0803` (Sniff Mode). Android counted the first crash within 52 s and nine by 9 min 18 s, including failed restarts. |
 | Unplugged, SICD off for 56 min 29 s, AOD off | Zero crashes. On entering Android idle, Wear OS logged `OFF_USER_ABSENT` and shut Bluetooth down. The test stopped and restored SICD. |
-| SICD disabled after normal startup, idle radio override applied | The adapter stayed on for 5 h 20 min with zero service crashes. The watch started on the dock and later ran on battery. The phone and Wear OS proxy were connected at the final check. |
+| SICD disabled after normal startup, idle radio override applied | Zero Bluetooth crashes. The first interval lasted 5 h 47 min, starting on the dock and continuing on battery. After a manual Bluetooth toggle for Wi-Fi diagnostics the adapter remained enabled for a further 9 h 37 min 41 s, until a second manual shutdown. Both process exits followed the Settings actions and were recorded as `EXIT_SELF`. |
 
 The first trial always ran the disabled phase first. The longer run also changed the idle radio policy, and time on the charger differed. The tests cannot isolate SICD as the cause. See the [power observations](charging-and-power.md#wrist-detection-and-android-doze) for the battery readings and wrist sensor behavior.
 
 ### What actually disconnected
 
-The Bluetooth controller history covered the last 4 h 42 min of the long run. It contained four disconnections, four successful Classic reconnects and zero controller hardware error events. The Wear OS companion proxy, which provides the watch's network connection through the phone, reported five gaps in that window.
+At the 5 h 20 min checkpoint the controller history covered the preceding 4 h 42 min. It contained four disconnections, four successful Classic reconnects and zero controller hardware error events. The Wear OS companion proxy, which provides the watch's network connection through the phone, reported five gaps in that window.
 
 | Controller record | Radio link gap | Companion proxy gap |
 | --- | ---: | ---: |
@@ -31,6 +33,8 @@ The Bluetooth controller history covered the last 4 h 42 min of the long run. It
 | No further radio disconnect | None recorded | 3.41 s |
 
 The first three events are consistent with Bluetooth being switched off on the phone during testing. The cause of the brief timeout is unknown. A proxy entry of `CONNECTED [NO INTERNET]` still indicates a connected proxy. [Bluetooth SIG controller error codes](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-61/out/en/architecture%2C-change-history%2C-and-conventions/controller-error-codes.html)
+
+During the second interval, Android recorded a 6 h 30 min gap in the phone-provided network. Phone internet may have been off. The retained proxy history also showed three later interruptions of about 44 s, 17 min 46 s and 28 s. Each recovered. The controller summary was unavailable after the manual shutdown, so these gaps cannot establish a radio disconnect. The crash count remained zero. Keep Bluetooth enabled while collecting controller evidence if possible.
 
 ### Checking a dropout on another SM-R800
 

@@ -63,7 +63,16 @@ For this symptom, check `adb -s WATCH_SERIAL shell dumpsys power` for **Display 
 
 ### Battery reading during the Bluetooth test
 
-The unplugged watch went from 99% to 66% over about 4 h 25 min, roughly **7.5 percentage points per hour**. AOD was on for about four hours. Notifications and vibrations occurred, and the watch experienced the [phone link interruptions recorded in the SICD trial](radio-findings.md#what-actually-disconnected). There was no matched run with SICD enabled. This observation gives no separate estimate for the power cost of SICD, the display or the radios.
+The [SICD trials](radio-findings.md#sicd-trials-on-15-december-2026) produced these approximate discharge rates on one SM-R800. The last two rows overlap the mixed-use interval. Rates are percentage points of indicated charge per hour.
+
+| Observation | Charge | Duration | Points/hour |
+| --- | --- | ---: | ---: |
+| Separate short run, AOD off, ended with an idle radio shutdown | 71% → 67% | 56 min 29 s | 4.2 |
+| Longer run, mixed use | 99% → 12% | 13 h 33 min | 6.4 |
+| First portion, AOD on for about four hours, notifications and vibrations | 99% → 66% | 4 h 25 min | 7.5 |
+| Quieter portion, phone network absent | 58% → 24% | 6 h 30 min | 5.2 |
+
+The wearer estimates **about 2–2.5 extra percentage points per hour with AOD on**. Treat this as a personal observation. Screen use, phone connectivity, notifications, idle policy and test length varied. These runs cannot isolate the cost of AOD or disabling SICD. A matched comparison would keep the same watch face, brightness, radios, notifications, Doze and SICD settings and change only AOD.
 
 ## Short Wi-Fi current comparison
 
