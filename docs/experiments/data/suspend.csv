@@ -1,0 +1,8 @@
+event,elapsed_ms,awake_ms,raw_pct
+gauge_before,0,,56.32
+display_off,221,,
+clock_before,1258,0,
+gauge_after,322948,,55.98
+home_wake_logged,322953,,
+clock_after,322961,108,
+display_on,323342,,

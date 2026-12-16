@@ -101,6 +101,8 @@ The AOD tests verified that the original Bluetooth vendor library was still load
 
 ## Wi-Fi and maintenance mode
 
+See the follow-up [Wi-Fi scan scheduler tests](experiments/community.md) and [Wi-Fi and debugging current comparison](experiments/sleep-and-current.md#wi-fi-and-debugging). The watch kept its working Wi-Fi driver throughout those tests.
+
 In normal mode, Wear OS may turn Wi-Fi off after a paired phone’s Bluetooth internet link becomes available. `dumpsys WearConnectivityService` reported `OFF_NO_REQUESTS` when that happened. For a direct Wi-Fi troubleshooting session, turn Bluetooth off temporarily and connect to your Wi-Fi network from the watch.
 
 On the test watch, protected networks could accept the entered password and then sit at **Saved**. Logs from the failing router showed WPA3. The same watch joined a WPA2 network and later rejoined it after reboots. This points to testing a separate 2.4 GHz WPA2-Personal (AES) network when a WPA3 network stays at **Saved**.

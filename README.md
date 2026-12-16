@@ -2,6 +2,8 @@
 
 Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watch 46 mm Bluetooth, SM-R800**, running Depth118’s Wear OS 3.5 v1.0 port. The tests documented here used the `#102` kernel and the Android 11 donor build `RWDC.230905.003`. [Upstream release](https://github.com/Depth118/galaxy-watch-wearos/releases/tag/v1.0)
 
+**[December field results and experiments](docs/experiments/README.md)** cover deep sleep, battery current, Wi-Fi scanning, the display watchdog, touch and panel power, charger rotation, bezel gestures, performance and sensor calibration. Full suspend worked on one SM-R800. The estimated 18 mA versus 19.8 mA in ordinary idle is too close to the gauge resolution to establish a saving. [Check the measurements offline](docs/experiments/README.md#check-the-numbers). The existing downloads are unchanged.
+
 **Bluetooth crashes or adapter stuck off?** The [v0.3.0 experimental SICD Control kit](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.3.0) includes a reversible switch, the Combined AOD changes and two boot rollback options. Read the [installation and recovery guide](sicd-control/README.md) first. Use the complete ZIP. The APK and boot archive depend on files staged from your watch.
 
 The [v0.2.0 release downloads](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.2.0) include ready-to-flash AOD boot archives and a stock boot rollback, a build-free [AOD installation kit](aod-install/README.md), a signed Controls APK, a vibration overlay package, and the prebuilt button helper.

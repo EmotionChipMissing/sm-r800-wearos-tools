@@ -1,0 +1,4 @@
+condition,seconds,start_pct,end_pct
+idle_first_18,170.304,52.66,52.46
+idle_all_24,230.432,52.66,52.39
+full_suspend,322.948,56.32,55.98

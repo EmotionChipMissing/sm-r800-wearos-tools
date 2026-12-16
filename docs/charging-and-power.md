@@ -2,6 +2,8 @@
 
 These observations come from a Bluetooth-only **SM-R800** using Depth118’s Wear OS 3.5 v1.0 port.
 
+The [December sleep and current report](experiments/sleep-and-current.md) covers the separate AOD-off comparison and the limitations of the fuel gauge. The [hardware report](experiments/hardware.md) covers charger rotation, sensor interrupts and the display experiments.
+
 ## Always-on display while charging
 
 On the tested build, `WearDisplayService` reset its charging override when Android restarted. With native AOD enabled and the watch on the dock, the following authorized ADB command allowed the face to enter `DOZE` after the normal screen timeout.
