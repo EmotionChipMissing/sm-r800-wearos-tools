@@ -2,7 +2,7 @@
 
 Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watch 46 mm Bluetooth, SM-R800**, running Depth118’s Wear OS 3.5 v1.0 port. Initial tests used the `#102` kernel and the Android 11 donor build `RWDC.230905.003`. Later field reports describe local modifications. [Upstream release](https://github.com/Depth118/galaxy-watch-wearos/releases/tag/v1.0)
 
-**17 December 2026 · [Lower-overhead display watchdog and dock rotation](power-helpers/README.md)**. Source patches and a PC verifier are available for port developers. Both changes ran on one SM-R800. The direct interrupt reader is a separate prototype. Existing boot downloads are unchanged.
+**17 December 2026 · [Power Helpers v0.4.0 prerelease](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.4.0)** bundles the quieter display watchdog and lower-frequency charger rotation checks. [Read the installation and rollback guide](power-helpers/kit/README.md) before downloading. The complete ZIP includes three prebuilt profiles, one-boot trials and matching rollback images. Both changes ran on one modified watch. The new packages have only been tested offline. [Source patches and measurements](power-helpers/README.md)
 
 **[Does deep sleep improve battery life?](docs/experiments/standby.md)** The watch suspended for 99.3% of a three-minute window. Including the busy period after wake reduced the apparent saving to about 4.5 mA, close to the sensitivity of this short comparison. We kept normal standby and the 178 MHz bus setting. [Current chart and measurements](docs/experiments/data/README.md) · [CPU, display and storage checks](docs/experiments/subsystems.md) · [All field results](docs/experiments/README.md)
 
@@ -12,6 +12,7 @@ The [v0.2.0 release downloads](https://github.com/EmotionChipMissing/sm-r800-wea
 
 | Project | What it does | Verification |
 | --- | --- | --- |
+| [Power Helpers](power-helpers/kit/README.md) | Reduces watchdog process lookups and docked sensor polling | Helpers tested on one watch, public kit tested offline |
 | [SICD Control](sicd-control/README.md) | Lets you disable one Exynos idle state after startup to test a Bluetooth crash workaround | Local prototype on one watch, public build tested offline |
 | [Controls Tile](controls-tile/README.md) | Quick access to always-on display, Bluetooth, location, Wi-Fi settings, sound, and debugging | Original utility used on the watch |
 | [Vibration settings overlay](vibration-overlay/README.md) | Adds the missing preference that makes the legacy Vibration page crash | Original overlay confirmed on the watch |

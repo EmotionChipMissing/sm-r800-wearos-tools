@@ -2,7 +2,9 @@
 
 [Field results](../docs/experiments/standby.md) · [Earlier hardware tests](../docs/experiments/hardware.md) · [Upstream source](https://github.com/Depth118/galaxy-watch-wearos/tree/0f865fa6adf01f85d8a5d18ccb8748441c0bb317/payload)
 
-**Source patches for port developers.** Two changes ran on a modified 46 mm Bluetooth watch. The optional third patch is a prototype. These files contain no boot image or installer. Leave the existing release downloads in place for ordinary use. The normal helper on this watch depends on a build-specific startup wrapper that checks file hashes. Replacing a file directly on another installation could break startup or recovery.
+**Install without building** using the [Power Helpers v0.4.0 prerelease](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.4.0). Follow the [compatibility, installation and rollback guide](kit/README.md) and use the complete ZIP. The first two changes ran on a modified 46 mm Bluetooth watch. The public installer and boot images were tested offline only. The optional third patch is a separate prototype and is excluded from installation.
+
+**For port developers** — the startup wrapper checks file hashes. Replacing a file directly on another installation could break startup or recovery. The [builder](kit/build.py) produces matched wrapper, payload and rollback sets for each supported profile.
 
 | Patch | Evidence | Trade-off |
 |---|---|---|
