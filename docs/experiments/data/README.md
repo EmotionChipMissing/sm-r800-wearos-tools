@@ -2,7 +2,17 @@
 
 [Field results](../README.md) · [Run the offline checks](../README.md#check-the-numbers)
 
-These are selected, overlapping observations from one watch. Each file uses its own relative time base. Do not concatenate the rows to estimate daily runtime. Sampled mA is the positive discharge magnitude. Raw percentages come from the fuel gauge. A difference of 1 pp means one percentage point.
+These are selected, overlapping observations from one watch. Do not concatenate the rows to estimate daily runtime. Sampled draw is the positive discharge magnitude. The charger file uses the signed reading. Raw percentages come from the fuel gauge. A difference of 1 pp means one percentage point.
+
+## 17 December
+
+[Three-phase comparison](../standby.md) · [Chart](standby.svg) · [Other subsystem results](../subsystems.md)
+
+- [Standby windows](standby.csv) give raw gauge boundaries for three runs. Only the final run has two idle controls. Times for that run share a zero at the first dark screen after undocking. The direct mean column is blank for intervals lacking a comparable awake control. Millisecond boundaries retain the precision of the kernel log. Durations are rounded separately.
+- [Phase events](standby-events.csv) mark the settling, release, wake timer and completion events. [Direct readings](standby-samples.csv) contain all 146 observations from darkness through the last control. The awake clock excludes full suspend. The two clocks can differ by a millisecond through rounding. CPU, storage and radio counters are relative to the first reading. No samples were invented inside the suspend gap.
+- [Docked readings](charger.csv) use a separate zero at the start of the short check. Positive signed readings mean the gauge indicated charging. The charging setting is a register selection.
+
+## Earlier comparisons
 
 | File | Meaning |
 |---|---|

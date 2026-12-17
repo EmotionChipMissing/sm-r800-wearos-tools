@@ -2,6 +2,8 @@
 
 [Experiment index](README.md) · [Charge intervals](data/charge.csv) · [Suspend events](data/suspend.csv) · [Offline calculation](check.py)
 
+**17 December follow-up.** The [three-phase comparison](standby.md) adds two idle controls, the cost of waking and evidence that the measured current drifts after charging. This page preserves the earlier mid-charge observations.
+
 **Best estimate at mid-charge** — full suspend used the equivalent of **17.98 mA** at the watch's original capacity. Ordinary idle gave **19.80 mA**. The difference is about one gauge step in the shorter observation. We could verify system sleep much more precisely than we could measure its energy benefit.
 
 ## What went to sleep

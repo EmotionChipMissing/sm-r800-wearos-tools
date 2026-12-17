@@ -2,6 +2,8 @@
 
 [Experiment index](README.md) · [Regulator table](data/regulators.csv) · [Sleep measurements](sleep-and-current.md)
 
+**17 December follow-up.** See the [display bus and eMMC trials](subsystems.md) and [source patches for the watchdog and dock rotation](../../power-helpers/README.md).
+
 **One repeatable improvement was reducing sensor traffic on the charger.** The investigation has yet to identify a specific rail responsible for the remaining off-dock current. The experiments below included temporary changes that could disable the display or prevent recovery on a different build. They are research results only.
 
 ## Tizen reference and the live board

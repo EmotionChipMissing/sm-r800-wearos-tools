@@ -1,0 +1,41 @@
+--- a/payload/android-helper.sh
++++ b/payload/android-helper.sh
+@@ -696,12 +696,36 @@
+     ( /system/bin/logcat -T 1 -v epoch HWComposer:E '*:S' 2>/dev/null |
+         while read -r ts _; do echo "${ts%%.*}" > $HWCERR; done ) &
+     ( irq() { $B awk '/decon_f/ { print $2; exit }' /proc/interrupts; }
+-      d0=$(irq); tframe=$($B date +%s); last=0
++      frame_init() {
++          frame_dir=
++          frame_n=$($B awk '/decon_f/ {print $1; exit}' /proc/interrupts)
++          # Restrict the direct reader to this verified watch mapping.
++          if [ "$frame_n" = '91:' ]; then
++              frame_dir=/sys/kernel/irq/91
++          fi
++      }
++      read_frame() {
++          if [ -n "$frame_dir" ] &&
++             read -r frame_action 2>/dev/null < "$frame_dir/actions" &&
++             [ "$frame_action" = '148b0000.decon_f' ] &&
++             IFS=, read -r frame_first frame_second 2>/dev/null < "$frame_dir/per_cpu_count"; then
++              case "$frame_first:$frame_second" in
++                  :*|*:|*[!0-9:]*) ;;
++                  *) d=$frame_first; return 0 ;;
++              esac
++          fi
++          # Return to the original path for this boot if the mapping changes.
++          frame_dir=
++          d=$(irq)
++      }
++      frame_init
++      read_frame
++      d0=$d; tframe=$($B date +%s); last=0
+       while :; do
+         $B sleep 3
+         # Keep the frame sample and all recovery thresholds. On quiet polls
+         # skip date, cat, the system-wide process search and process-age reads.
+-        d=$(irq)
++        read_frame
+         if [ "$d" != "$d0" ]; then
+             tframe=$($B date +%s)
+             d0=$d

@@ -1,8 +1,10 @@
 # Samsung Galaxy Watch SM-R800 Wear OS mods and fixes
 
-Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watch 46 mm Bluetooth, SM-R800**, running Depth118’s Wear OS 3.5 v1.0 port. The tests documented here used the `#102` kernel and the Android 11 donor build `RWDC.230905.003`. [Upstream release](https://github.com/Depth118/galaxy-watch-wearos/releases/tag/v1.0)
+Community utilities and troubleshooting notes for the **2018 Samsung Galaxy Watch 46 mm Bluetooth, SM-R800**, running Depth118’s Wear OS 3.5 v1.0 port. Initial tests used the `#102` kernel and the Android 11 donor build `RWDC.230905.003`. Later field reports describe local modifications. [Upstream release](https://github.com/Depth118/galaxy-watch-wearos/releases/tag/v1.0)
 
-**[December field results and experiments](docs/experiments/README.md)** cover deep sleep, battery current, Wi-Fi scanning, the display watchdog, touch and panel power, charger rotation, bezel gestures, performance and sensor calibration. Full suspend worked on one SM-R800. The estimated 18 mA versus 19.8 mA in ordinary idle is too close to the gauge resolution to establish a saving. [Check the measurements offline](docs/experiments/README.md#check-the-numbers). The existing downloads are unchanged.
+**17 December 2026 · [Lower-overhead display watchdog and dock rotation](power-helpers/README.md)**. Source patches and a PC verifier are available for port developers. Both changes ran on one SM-R800. The direct interrupt reader is a separate prototype. Existing boot downloads are unchanged.
+
+**[Does deep sleep improve battery life?](docs/experiments/standby.md)** The watch suspended for 99.3% of a three-minute window. Including the busy period after wake reduced the apparent saving to about 4.5 mA, close to the sensitivity of this short comparison. We kept normal standby and the 178 MHz bus setting. [Current chart and measurements](docs/experiments/data/README.md) · [CPU, display and storage checks](docs/experiments/subsystems.md) · [All field results](docs/experiments/README.md)
 
 **Bluetooth crashes or adapter stuck off?** The [v0.3.0 experimental SICD Control kit](https://github.com/EmotionChipMissing/sm-r800-wearos-tools/releases/tag/v0.3.0) includes a reversible switch, the Combined AOD changes and two boot rollback options. Read the [installation and recovery guide](sicd-control/README.md) first. Use the complete ZIP. The APK and boot archive depend on files staged from your watch.
 

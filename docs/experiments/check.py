@@ -109,10 +109,82 @@ def radio():
               f"{traffic:.0f} bytes, {irqs:.1f} SDIO interrupts")
 
 
+def standby():
+    """Compare equivalent currents from the same raw gauge on all three phases."""
+    phases = read('standby')
+    samples = [{key: int(v) for key, v in r.items()} for r in read('standby-samples')]
+    events = {q['event']: int(q['from_dark_ms']) for q in read('standby-events')}
+    require(list(events) == ['dark', 'idle1', 'release', 'alarm', 'idle2', 'complete'],
+            'Unexpected phase order')
+    seconds = (events['alarm'] - events['release']) / 1000
+    pairs = list(zip(samples, samples[1:]))
+    require(all(b['from_dark_ms'] > a['from_dark_ms'] and b['awake_ms'] > a['awake_ms']
+                for a, b in pairs), 'Clock order')
+    require(all(s['wifi_irqs'] == s['wifi_bus_irqs'] == 0 for s in samples), 'Radio activity')
+    gaps = [(a,b) for a,b in pairs if b['from_dark_ms'] - a['from_dark_ms'] > 5000]
+    require(len(gaps) == 1, 'Expected one suspend gap')
+    left,right = gaps[0]
+    asleep = ((right['from_dark_ms'] - left['from_dark_ms']) -
+              (right['awake_ms'] - left['awake_ms'])) / 1000
+    require(abs(asleep - 178.729) < .003 and left['from_dark_ms'] <= events['release']
+            and right['from_dark_ms'] <= events['alarm'], 'Review suspend timing')
+    print(f'\nFull suspend {asleep:.3f} s of {seconds:.3f} s, {100*asleep/seconds:.1f}%')
+    require(len(phases)==8, 'Missing standby rows')
+    unit = CAPACITY * 3600 / 4096
+    three = {}
+    for q in phases:
+        n = step_index(q['raw_start_pct']) - step_index(q['raw_end_pct'])
+        d = float(q['elapsed_s'])
+        require(d > 0 and n >= 0 and 0 <= float(q['suspended_s']) <= d, 'Invalid interval')
+        draw = n * unit / d
+        print(f"{q['trial']:9} {q['phase']:11} {n:3} ticks, {draw:5.2f} mA")
+        if q['trial'] != 'three':
+            continue
+        a, b = float(q['start_ms']), float(q['end_ms'])
+        require(abs((b-a)/1000 - d) < 0.001, 'Gauge window length')
+        three[q['phase']] = (a,b,draw,unit/d)
+        if q['phase'] == 'full_sleep':
+            require(abs(float(q['suspended_s']) - asleep) < .003, 'Unexpected sleep duration')
+        if q['phase'] not in ('idle1','idle2'):
+            continue
+        series = [r for r in samples if a <= r['from_dark_ms'] <= b]
+        start, end = series[0], series[-1]
+        span = end['from_dark_ms'] - start['from_dark_ms']
+        require(len(series)>45 and span > b-a-6500, 'Short idle coverage')
+        mean_ma = sum((x['draw_mA'] + y['draw_mA']) * (y['from_dark_ms'] - x['from_dark_ms'])
+                      for x,y in zip(series,series[1:])) / (2*span)
+        require(abs(mean_ma - float(q['direct_mA'])) < .01, 'Direct current mean')
+        busy = 100*(end['busy_ticks']-start['busy_ticks'])/(end['total_ticks']-start['total_ticks'])
+        print(f'    Direct mean {mean_ma:.2f} mA, CPU {busy:.2f}%')
+    pre, sleep, recovery, post = (three[label] for label in ('idle1','full_sleep','recovery','idle2'))
+    require(pre[1]==sleep[0] and sleep[1]==recovery[0] and recovery[1]==post[0], 'Gaps in brackets')
+    require(all(a['raw_end_pct']==b['raw_start_pct'] for a,b in zip(phases[4:],phases[5:])),
+            'Discontinuous charge values')
+    wake = [s for s in samples if events['alarm'] <= s['from_dark_ms'] < events['idle2']]
+    mib = (wake[-1]['storage_bytes'] - wake[0]['storage_bytes']) / 2**20
+    print(f"Post-wake peak {max(r['draw_mA'] for r in wake)} mA, {mib:.2f} MiB storage traffic")
+    for label,end in [('Sleep',sleep),('With recovery',recovery)]:
+        w = (sleep[0]+end[1]-pre[0]-pre[1])/(post[0]+post[1]-pre[0]-pre[1])
+        reference = pre[2]*(1-w) + post[2]*w
+        n = step_index(phases[5]['raw_start_pct']) - step_index(
+            phases[5 if end==sleep else 6]['raw_end_pct'])
+        scale = unit*1000/(end[1]-sleep[0])
+        delta = reference - n*scale
+        sensitivity = scale + pre[3]*(1-w) + post[3]*w
+        print(f'{label} {n*scale:.2f} vs interpolated {reference:.2f} mA, '
+              f'difference {delta:.2f} mA, one-step sensitivity {sensitivity:.2f} mA')
+    dock = read('charger')
+    require(len(dock) == 25 and all(int(q['charger_setting_mA'])==175 for q in dock), 'Dock settings')
+    changes = [float(b['elapsed_s']) for a,b in zip(dock,dock[1:])
+               if a['signed_gauge_mA']!=b['signed_gauge_mA']]
+    print('Docked gaps between displayed changes (s)', [round(b-a,2) for a,b in zip(changes,changes[1:])])
+
+
 def main():
     windows = read("windows")
     charge(windows)
     radio()
+    standby()
     for name in ("early", "middle", "late", "jobs", "manual_off"):
         rows = [r for r in windows if r["window"] == name]
         require(len(rows) == {"jobs": 20, "manual_off": 24}.get(name, 38), name)

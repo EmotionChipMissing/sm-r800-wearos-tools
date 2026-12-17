@@ -1,6 +1,6 @@
-# SM-R800 field results · 15–16 December 2026
+# SM-R800 field results · 15–17 December 2026
 
-**Full system suspend worked. The battery benefit is still uncertain.** With the screen, AOD, Bluetooth and Wi-Fi off, the watch spent 321.595 seconds suspended in a 322.948-second battery observation. The fuel gauge implied about **18 mA** versus **19.8 mA** in ordinary idle. One gauge step in the shorter observation is worth 1.8 mA. The difference is too small to recommend a permanent sleep change.
+**Full system suspend worked. The battery benefit is still uncertain.** The [latest three-phase comparison](standby.md) measured idle before and after suspend, plus the cost of waking. The [17 December hardware results](subsystems.md) cover the 89 MHz bus, storage polling, Play Store and helper CPU time. The [two helper patches](../../power-helpers/README.md) reduced polling overhead on one watch. No new firmware image is required to review the code or reproduce these calculations.
 
 These tests used one 2018 Galaxy Watch 46 mm Bluetooth, SM-R800, running [Depth118’s Wear OS 3.5 port](https://github.com/Depth118/galaxy-watch-wearos) with Android 11 build `RWDC.230905.003`, kernel `4.19.279-wearos`, local AOD changes and SICD disabled for Bluetooth stability. Some tests used further changes described below. Results may differ on other builds, battery ages and models. The estimates use the [original 472 mAh capacity](https://www.samsung.com/sg/business/watches/galaxy-watch/galaxy-watch-r800-sm-r800nzsaxsp/). Present usable capacity is unknown.
 

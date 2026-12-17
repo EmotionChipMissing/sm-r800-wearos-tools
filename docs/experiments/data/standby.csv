@@ -1,0 +1,9 @@
+trial,phase,elapsed_s,raw_start_pct,raw_end_pct,suspended_s,direct_mA,start_ms,end_ms
+short,control,230.388,50.75,50.36,0,24.75,,
+short,sleep,332.954,50.36,49.87,325.951,,,
+settled,control,230.42,59.00,58.20,0,59.25,,
+settled,sleep,1326.019,58.20,55.27,1307.617,,,
+three,idle1,170.318,89.18,88.42,0,73.77,48500.351,218818.606
+three,full_sleep,185.82,88.42,87.71,178.729,,218818.606,404638.801
+three,recovery,50.095,87.71,87.47,0,,404638.801,454733.975
+three,idle2,170.311,87.47,86.76,0,66.39,454733.975,625045.241

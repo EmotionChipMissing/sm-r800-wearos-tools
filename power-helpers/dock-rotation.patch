@@ -1,0 +1,68 @@
+--- a/payload/dockrot.sh
++++ b/payload/dockrot.sh
+@@ -4,10 +4,9 @@
+ # (env prefix for the Tizen chroot). Gravity on +X = ROTATION_90 (verified on the
+ # dock 2026-11-20), -X = 270, -Y = 180, +Y or flat = 0; back to 0 off the charger.
+ #
+-# Charger state is checked every second (shell read, no fork); on power the
+-# accelerometer is sampled once a second through the hub's sensorctl, stopping at
+-# the first sample (~0.25 s). A turn needs two equal readings in a row, so
+-# picking the watch up does not flip the screen around.
++# Local candidate. Check for the charger every three seconds off the dock.
++# On the dock, confirm orientation twice. Once steady, check every 15 seconds.
++# Continue checking removal each second. Never act on a sample after removal.
+ B=/oem/r800dev/bin/busybox
+ TZE=${1:-/usr/bin/env}
+ AC=/sys/class/power_supply/ac/online
+@@ -29,17 +28,39 @@
+ until [ "$(/system/bin/getprop sys.boot_completed)" = 1 ]; do $B sleep 5; done
+ ROT=$(/system/bin/settings get system user_rotation)
+ LAST=-1
++SKIP=0
++# Keep the polling policy separate so it can be tested without the watch.
++rotation_tick() {
++    WAIT=1
++    read -r on < "$AC" 2>/dev/null || on=0
++    if [ "$on" = 1 ]; then
++        if [ "$SKIP" -gt 0 ]; then
++            SKIP=$((SKIP - 1))
++            return 0
++        fi
++        R=$(sample)
++        read -r on < "$AC" 2>/dev/null || on=0
++        if [ "$on" = 1 ]; then
++            case "$R" in
++                0|1|2|3)
++                    if [ "$R" = "$LAST" ]; then
++                        if [ "$R" != "$ROT" ]; then setrot "$R" || :; fi
++                        if [ "$R" = "$ROT" ]; then SKIP=14; fi
++                    fi
++                    LAST=$R
++                    ;;
++                *) LAST=-1; SKIP=2 ;;
++            esac
++            return 0
++        fi
++    fi
++    LAST=-1
++    SKIP=0
++    if [ "$ROT" != 0 ]; then setrot 0 || :; fi
++    if [ "$ROT" = 0 ]; then WAIT=3; fi
++    return 0
++}
+ while true; do
+-    read -r on < $AC 2>/dev/null || on=0
+-    if [ "$on" = 1 ]; then
+-        R=$(sample)
+-        if [ -n "$R" ] && [ "$R" = "$LAST" ] && [ "$R" != "$ROT" ]; then
+-            setrot $R
+-        fi
+-        LAST=${R:--1}
+-    else
+-        LAST=-1
+-        [ "$ROT" != 0 ] && setrot 0
+-    fi
+-    $B sleep 1
++    rotation_tick
++    $B sleep "$WAIT"
+ done
